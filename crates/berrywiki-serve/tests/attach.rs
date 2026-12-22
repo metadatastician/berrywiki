@@ -326,6 +326,20 @@ fn a_filename_with_a_forbidden_character_is_refused_not_escaped() {
 }
 
 #[test]
+fn a_filename_with_nul_is_rejected_during_upload_parsing() {
+    let wiki = scratch_wiki();
+    let mut app = app(&wiki);
+    let r = upload(&mut app, HOME_ID, "photo\0.png", PNG);
+    assert_eq!(r.status, 400);
+    assert!(r
+        .body
+        .contains("Choose a filename without a NUL character."));
+    assert!(!r.body.contains('\0'));
+    no_script(&r.body);
+    assert!(!wiki.join("assets").join(HOME_ID).exists());
+}
+
+#[test]
 fn a_duplicate_filename_is_refused_rather_than_silently_overwriting() {
     let wiki = scratch_wiki();
     let mut app = app(&wiki);

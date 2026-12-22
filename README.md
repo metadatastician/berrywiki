@@ -12,10 +12,11 @@ Markdown in ordinary Git storage.
 
 ## Try the sample notebook
 
-[Make a practice copy](wiki/guide/index.md), then
-[check your changes](wiki/guide/publish.md). The exercise runs
-locally without a GitHub account or wiki clone. The [preview instructions](docs/guide.adoc)
-explain how to open the built guide, including its Atom feed and accessibility report.
+[Open the BerryWiki guide](https://metadatastician.github.io/berrywiki/).
+Try a local edit and find a broken link without connecting a GitHub account.
+You can also read the source pages on GitHub, [make a practice copy](wiki/guide/index.md)
+and [check your changes](wiki/guide/publish.md). The
+[preview instructions](docs/guide.adoc) cover local builds and verification.
 
 ## What works today
 

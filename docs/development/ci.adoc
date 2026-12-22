@@ -61,6 +61,13 @@ The caller grants read access to actions and contents.
   3 warnings), then asserts `strict: 'true'` *fails* on the same fixture — a
   positive and a negative control, so a no-op cannot pass as a check.
 
+== Publishing the guide
+
+`publish-guide.yml` uses the same build as the pull request preview. Only a
+push to the canonical main branch can deploy it. The deploy job alone
+receives Pages and OIDC write permissions. A separate read-only job checks
+the published bytes over HTTPS. See link:../guide.adoc[the guide checks].
+
 == Workflow: `.github/workflows/workflow-lint.yml`
 
 One job, `actionlint (every workflow parses)`, runs
@@ -166,10 +173,7 @@ by an `ignore` rule, for the reason in the paragraph above.
   documented CI step (currently enforced via the serve test suite).
 * Two-git-version matrix (min git 2.30 + latest) for `berrywiki-git-compat`,
   per the plan's verification-first graft — not yet wired.
-* Publication is disabled manually. The Pages workflow shares the tested
-  build with pull requests. Only a push to the canonical main branch can
-  deploy after a maintainer enables it. The periodic Scorecard workflow is
-  separate and has no pull request trigger.
+* The periodic Scorecard workflow is separate and has no pull request trigger.
 * Guix build lane (estate-primary packaging) — belongs with work package
   P5-guix, not P1.
 
