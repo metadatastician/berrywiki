@@ -99,6 +99,8 @@ pub(crate) enum MultipartError {
     /// A file part was present but its filename was empty, which is what a
     /// browser sends when the user submits the form having chosen nothing.
     EmptyFilename,
+    /// A NUL is never valid in a stored filename.
+    NulInFilename,
 }
 
 /// The boundary token from a `Content-Type` header, if this is a multipart
@@ -209,6 +211,9 @@ pub(crate) fn parse_upload(content_type: &str, body: &[u8]) -> Result<FilePart, 
         if name.is_empty() {
             saw_empty_filename = true;
             continue;
+        }
+        if name.contains('\0') {
+            return Err(MultipartError::NulInFilename);
         }
         files.push(FilePart {
             filename: name,
@@ -357,6 +362,7 @@ pub(crate) fn post_attach(app: &mut App, id: &str, req: &crate::Request) -> Resp
                 MultipartError::NoFile => "No file was included in the upload.",
                 MultipartError::ManyFiles => "Attach one file at a time.",
                 MultipartError::EmptyFilename => "No file was chosen.",
+                MultipartError::NulInFilename => "Choose a filename without a NUL character.",
             };
             return attach_form(app.ctx(), id, Some((400, msg.to_string())));
         }
