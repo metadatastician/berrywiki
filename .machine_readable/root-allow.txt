@@ -36,3 +36,4 @@ README.md
 REUSE.toml
 scripts/
 SECURITY.md
+wiki/

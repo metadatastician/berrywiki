@@ -398,15 +398,12 @@ request and still exited 0.
   itself died because the file then pinned `@v4`/`@v3` and the repository sets
   `sha_pinning_required: true`, which rejects a tag-pinned action at startup —
   fixed, the file is SHA-pinned; and the pin it was SHA-pinned *to* named no
-  commit — fixed 2026-09-25. What remains is a decision, not a repair: the
-  workflow is still disabled, so re-enabling it is the maintainer's call, and
-  the site it would publish is the README (next entry).
-
-| M
-| `pages.yml` builds `src/index.md`, falling back to a copy of `README.md`.
-  There is no `src/`, so a successful run would publish the README as a
-  single page. Either give the site real content or remove the workflow and
-  disable Pages — an empty published site is worse than none.
+  commit — fixed 2026-09-25. The workflow remains manually disabled.
+  Publication is a maintainer decision. The active PR workflow builds and
+  serves the two-page guide on loopback, checks its links and preserves the
+  report in the review artifact. The Pages workflow uses the same build.
+  Only a push to the canonical main branch can reach the deployment job
+  if a maintainer enables the workflow.
 
 | M
 | The lint job is the *only* gate that runs `rustfmt` and `clippy`, and it

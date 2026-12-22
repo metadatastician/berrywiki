@@ -1,0 +1,61 @@
+= Preview the BerryWiki guide
+
+The guide teaches a small edit on a copy of the ten-page practice notebook.
+Only `wiki/guide/index.md`, `wiki/guide/publish.md` and
+`.github/ddraig.toml` are inputs to the static site.
+The editable notebook and the static guide are separate.
+
+== Use the review artifact
+
+Download the `berrywiki-guide` artifact from the pull request's CI run.
+From the directory containing the zip file, use a new temporary folder
+to reproduce the project path. Keep the server on loopback.
+
+[source,sh]
+----
+preview=$(mktemp -d)
+unzip berrywiki-guide.zip -d "$preview/berrywiki"
+php -S 127.0.0.1:18179 -t "$preview"
+----
+
+Open http://127.0.0.1:18179/berrywiki/ in a browser.
+Check the skip link with Tab and Enter in both colour schemes, follow both
+menu entries and read the report on the second page. Test keyboard focus,
+zoom, contrast and screen-reader navigation separately. The report covers
+the parsed page content. It gives no assurance about a custom template,
+CSS, raw HTML, text quality or the complete browsing experience.
+
+== Rebuild from a checkout
+
+Use Bash, Git, GNU coreutils and findutils, Docker, jq, curl and PHP CLI on
+Linux. The first Docker run needs access to the pinned compiler image.
+From the BerryWiki checkout, use a clean copy of the pinned generator.
+
+[source,sh]
+----
+workflow=.github/workflows/guide.yml
+export DDRAIG_SHA IDRIS_IMAGE
+DDRAIG_SHA=$(awk -F'"' '/^    DDRAIG_SHA:/ {print $2}' "$workflow")
+IDRIS_IMAGE=$(awk -F'"' '/^    IDRIS_IMAGE:/ {print $2}' "$workflow")
+engine=$(mktemp -d)
+git clone https://github.com/hyperpolymath/ddraig-ssg.git "$engine" &&
+  git -C "$engine" checkout --detach "$DDRAIG_SHA" &&
+  bash scripts/check-guide.sh "$engine"
+----
+
+The script prints the staged site path. Serve its parent as the web root.
+It checks the two pages, stylesheet, sitemap, Atom feed and hidden report,
+then compares the files with HTTP responses under the project prefix.
+Only the six checked files go into the review artifact.
+
+With Rust and Cargo available, run the practice exercise automatically.
+
+[source,sh]
+----
+cargo build --locked -p berrywiki-cli &&
+  bash scripts/check-notebook.sh
+----
+
+This test uses a disposable notebook and local editor on port 23779.
+It checks a preview, a save, the warning count and the generated sidebar.
+It does not contact a live wiki. The Pages workflow is separately disabled.

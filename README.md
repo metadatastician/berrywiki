@@ -10,6 +10,14 @@ Markdown in ordinary Git storage.
 > editor, commit, push, and view it through GitHub's normal Wiki UI.
 > BerryWiki *enhances* the files; it never makes them depend on the app.
 
+## Try the sample notebook
+
+[Make a practice copy](wiki/guide/index.md), then
+[check your changes](wiki/guide/publish.md). These are the two source pages
+for the Ddraig guide. The links ending in `.html` and the feed and report
+links work in the built guide. See [the preview instructions](docs/guide.adoc)
+to run it locally. No GitHub account or wiki clone is needed for the exercise.
+
 ## What works today
 
 A local wiki folder can be browsed and edited end to end:
