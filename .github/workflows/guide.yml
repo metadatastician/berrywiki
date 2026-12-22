@@ -5,6 +5,12 @@
   name: "BerryWiki guide",
   on: {
     workflow_call: {
+      outputs: {
+        digest: {
+          description: "Digest of the six validated guide files in path order",
+          value: "${{ jobs.build.outputs.digest }}",
+        },
+      },
       inputs: {
         publish: { type: "boolean", default: false },
       },
@@ -19,6 +25,7 @@
     build: {
       runs-on: "ubuntu-24.04",
       timeout-minutes: 15,
+      outputs: { digest: "${{ steps.guide.outputs.digest }}" },
       steps: [
         {
           uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",

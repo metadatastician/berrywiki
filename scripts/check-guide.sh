@@ -5,6 +5,7 @@
 set -euo pipefail
 export LC_ALL=C
 fail() { printf 'guide: %s\n' "$*" >&2; exit 1; }
+check_http=$(realpath scripts/check-guide-http.sh)
 engine=$(realpath "${1:?expected Ddraig checkout}")
 [[ ${DDRAIG_SHA:?} =~ ^[0-9a-f]{40}$ && $(git -C "$engine" rev-parse HEAD) == "$DDRAIG_SHA" ]] || fail "wrong Ddraig revision"
 [[ ${IDRIS_IMAGE:?} =~ @sha256:[0-9a-f]{64}$ ]] || fail "unlocked compiler"
@@ -106,11 +107,10 @@ if grep -Fq '.md"' index.html publish.html; then fail "unconverted Markdown link
 php -S 127.0.0.1:18179 -t "$work/www" >"$work/server.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
-for file in '' "${files[@]}"; do
-  curl --noproxy '*' -fsS --retry 4 --retry-connrefused --max-time 5 \
-    "http://127.0.0.1:18179/$project/$file" -o "$work/fetched"
-  kill -0 "$pid"
-  cmp "$work/fetched" "${file:-index.html}"
-done
+digest=$(sha256sum "${files[@]}" | sha256sum | cut -d' ' -f1)
+bash "$check_http" "http://127.0.0.1:18179/$project" "$digest"
+kill -0 "$pid"
 printf 'Guide checked at %s\n' "$stage"
-if [[ -n ${GITHUB_OUTPUT:-} ]]; then printf 'path=%s\n' "$stage" >> "$GITHUB_OUTPUT"; fi
+if [[ -n ${GITHUB_OUTPUT:-} ]]; then
+  printf 'path=%s\ndigest=%s\n' "$stage" "$digest" >> "$GITHUB_OUTPUT"
+fi

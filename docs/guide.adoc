@@ -1,6 +1,7 @@
 = Preview the BerryWiki guide
 
-The guide teaches a small edit on a copy of the ten-page practice notebook.
+https://metadatastician.github.io/berrywiki/[Open the published guide]
+to practise a small edit on a copy of the ten-page sample notebook.
 Only `wiki/guide/index.md`, `wiki/guide/publish.md` and
 `.github/ddraig.toml` are inputs to the static site.
 The editable notebook and the static guide are separate. The build
@@ -60,4 +61,26 @@ cargo build --locked -p berrywiki-cli &&
 
 This test uses a disposable notebook and local editor on port 23779.
 It checks a preview, a save, the warning count and the generated sidebar.
-It does not contact a live wiki. The Pages workflow is separately disabled.
+It does not contact a live wiki.
+
+== Publishing and live checks
+
+A push to `main` in `metadatastician/berrywiki` runs
+`.github/workflows/publish-guide.yml`. Pull requests and manual runs do
+not deploy. The publishing job passes the checked build to GitHub Pages.
+
+The read-only verification job checks the project root, both HTML pages,
+the stylesheet, Atom feed, sitemap and the hidden JSON report over HTTPS.
+The root must match `index.html`. All responses must have status 200 and
+the expected media type. A digest over the six files must match the
+pre-deployment build. The check retries while Pages caches update.
+A failure here happens after deployment. Check the public site and the
+deployment log before deciding whether to revert.
+
+To repeat the check, use the digest printed by the build job in the
+same run.
+
+[source,sh]
+----
+bash scripts/check-guide-http.sh https://metadatastician.github.io/berrywiki/ "$digest"
+----

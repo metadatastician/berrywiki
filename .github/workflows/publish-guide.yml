@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell
 # SPDX-License-Identifier: MPL-2.0
-# The publishing workflow is disabled on GitHub. CI rehearses the same build.
+# Publish the same six checked files as the PR preview, including .well-known/.
 # A manual run is a build check only. Publication requires a main branch push.
 {
-  name: "GitHub Pages (Ddraig SSG)",
+  name: "Publish BerryWiki guide",
   on: {
     push: { branches: ["main"] },
     workflow_dispatch: null,
@@ -18,6 +18,7 @@
     deploy: {
       if: "${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'metadatastician/berrywiki' }}",
       needs: "build",
+      outputs: { url: "${{ steps.deployment.outputs.page_url }}" },
       runs-on: "ubuntu-24.04",
       timeout-minutes: 15,
       permissions: { actions: "read", contents: "read", pages: "write", id-token: "write" },
@@ -29,6 +30,27 @@
         {
           id: "deployment",
           uses: "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
+        },
+      ],
+    },
+    verify: {
+      name: "Verify the live guide",
+      needs: ["build", "deploy"],
+      runs-on: "ubuntu-24.04",
+      timeout-minutes: 12,
+      permissions: { contents: "read" },
+      steps: [
+        {
+          uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          with: { persist-credentials: false },
+        },
+        {
+          name: "Compare public HTTPS responses to the checked build",
+          env: {
+            SITE: "${{ needs.deploy.outputs.url }}",
+            EXPECTED: "${{ needs.build.outputs.digest }}",
+          },
+          run: "bash scripts/check-guide-http.sh \"$SITE\" \"$EXPECTED\"",
         },
       ],
     },
