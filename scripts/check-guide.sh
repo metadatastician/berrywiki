@@ -8,6 +8,8 @@ fail() { printf 'guide: %s\n' "$*" >&2; exit 1; }
 engine=$(realpath "${1:?expected Ddraig checkout}")
 [[ ${DDRAIG_SHA:?} =~ ^[0-9a-f]{40}$ && $(git -C "$engine" rev-parse HEAD) == "$DDRAIG_SHA" ]] || fail "wrong Ddraig revision"
 [[ ${IDRIS_IMAGE:?} =~ @sha256:[0-9a-f]{64}$ ]] || fail "unlocked compiler"
+status=$(git -C "$engine" status --porcelain --untracked-files=all)
+[[ -z $status ]] || fail "use a clean Ddraig checkout"
 repo=${GITHUB_REPOSITORY:-metadatastician/berrywiki}
 [[ $repo =~ ^[a-zA-Z0-9-]+/[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]] || fail "invalid repository"
 project=${repo#*/}
@@ -19,6 +21,13 @@ for src in wiki/guide/index.md wiki/guide/publish.md .github/ddraig.toml; do
   [[ -f $src && -s $src && ! -L $src ]] || fail "missing or linked input: $src"
   cp "$src" "$work/input/"
 done
+
+# Keep GitHub source links usable. Adapt only the two staged pages.
+grep -Fq '](publish.md)' wiki/guide/index.md
+grep -Fq '](index.md)' wiki/guide/publish.md
+sed -i 's/](publish\.md)/](publish.html)/g' "$work/input/index.md"
+sed -i 's/](index\.md)/](index.html)/g' "$work/input/publish.md"
+printf '\n[Read the guide feed](feed.xml) or [inspect the accessibility report](.well-known/accessibility-attestation.json).\n' >> "$work/input/publish.md"
 
 epoch=$(git log -1 --format=%ct)
 # shellcheck disable=SC2016
@@ -76,6 +85,22 @@ grep -Fq 'href="publish.html"' index.html
 grep -Fq 'href="index.html"' publish.html
 grep -Fq "href=\"$report\"" publish.html
 grep -Fq 'href="feed.xml"' publish.html
+
+# Parse the actual discovery files. A matching URL alone cannot prove valid XML.
+# shellcheck disable=SC2016
+php -r '
+  foreach (["feed.xml" => "entry", "sitemap.xml" => "url"] as $file => $tag) {
+      $doc = new DOMDocument();
+      if (!$doc->load($file, LIBXML_NONET) || $doc->getElementsByTagName($tag)->length !== 2) {
+          fwrite(STDERR, "Invalid document or wrong item count in $file\n");
+          exit(1);
+      }
+  }
+'
+grep -Fq 'cargo build --locked -p berrywiki-cli &amp;&amp;' index.html
+grep -Fq './target/debug/berrywiki serve' index.html
+grep -Fq './target/debug/berrywiki sidebar' publish.html
+if grep -Fq '.md"' index.html publish.html; then fail "unconverted Markdown link"; fi
 
 # Serve this exact six-file tree at its project path, loopback only.
 php -S 127.0.0.1:18179 -t "$work/www" >"$work/server.log" 2>&1 &

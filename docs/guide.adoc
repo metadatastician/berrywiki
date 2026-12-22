@@ -3,7 +3,9 @@
 The guide teaches a small edit on a copy of the ten-page practice notebook.
 Only `wiki/guide/index.md`, `wiki/guide/publish.md` and
 `.github/ddraig.toml` are inputs to the static site.
-The editable notebook and the static guide are separate.
+The editable notebook and the static guide are separate. The build
+changes the two pages' Markdown links to HTML in a temporary copy and
+adds links to the feed and report there. Source links work on GitHub.
 
 == Use the review artifact
 
@@ -27,8 +29,8 @@ CSS, raw HTML, text quality or the complete browsing experience.
 
 == Rebuild from a checkout
 
-Use Bash, Git, GNU coreutils and findutils, Docker, jq, curl and PHP CLI on
-Linux. The first Docker run needs access to the pinned compiler image.
+Use Bash, Git, GNU coreutils, sed and findutils, Docker, jq, curl and
+PHP CLI with the DOM extension on Linux. The first Docker run needs access to the pinned compiler image.
 From the BerryWiki checkout, use a clean copy of the pinned generator.
 
 [source,sh]

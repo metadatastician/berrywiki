@@ -27,4 +27,4 @@ Open `http://127.0.0.1:23779/` in your browser. Find Teaching in the tree and co
 
 Edit Home to remove the link to Nonexistent Page. Preview your change, then choose Save. This writes to the practice copy even with `--no-commit`. Stop the server with Ctrl+C and keep the shell open.
 
-[Check your changes before sharing](publish.html)
+[Check your changes before sharing](publish.md)

@@ -13,10 +13,9 @@ Markdown in ordinary Git storage.
 ## Try the sample notebook
 
 [Make a practice copy](wiki/guide/index.md), then
-[check your changes](wiki/guide/publish.md). These are the two source pages
-for the Ddraig guide. The links ending in `.html` and the feed and report
-links work in the built guide. See [the preview instructions](docs/guide.adoc)
-to run it locally. No GitHub account or wiki clone is needed for the exercise.
+[check your changes](wiki/guide/publish.md). The exercise runs
+locally without a GitHub account or wiki clone. The [preview instructions](docs/guide.adoc)
+explain how to open the built guide, including its Atom feed and accessibility report.
 
 ## What works today
 
