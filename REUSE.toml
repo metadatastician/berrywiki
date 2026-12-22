@@ -12,6 +12,7 @@ SPDX-PackageDownloadLocation = "https://github.com/metadatastician/berrywiki"
 [[annotations]]
 path = [
   "docs/**",
+  "wiki/guide/*.md",
   "ARCHITECTURE.md",
   "CHANGELOG.md",
   "CODE_OF_CONDUCT.md",

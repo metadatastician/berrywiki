@@ -24,6 +24,11 @@
     CARGO_TERM_COLOR: "always",
   },
   jobs: {
+    guide: {
+      if: "${{ github.event_name == 'pull_request' }}",
+      permissions: { contents: "read" },
+      uses: "./.github/workflows/guide.yml",
+    },
     lint: {
       name: "rustfmt + clippy",
       runs-on: "ubuntu-latest",
@@ -90,6 +95,10 @@
         {
           name: "build (locked)",
           run: "cargo build --workspace --locked",
+        },
+        {
+          name: "Exercise the guide notebook through the local editor",
+          run: "bash scripts/check-notebook.sh",
         },
         # The full suite includes the no-<script> SSR assertions and the git
         # conflict / no-data-loss harness, so `cargo test` IS the security and

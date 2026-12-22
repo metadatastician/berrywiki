@@ -13,7 +13,14 @@ expected green before every commit.
 
 == Workflow: `.github/workflows/ci.yml`
 
-Six jobs, least-privilege (`permissions: contents: read`):
+Pull requests run nine jobs counting the two Rust matrix entries.
+The caller grants read access to actions and contents.
+
+* *guide* calls `.github/workflows/guide.yml` with read-only contents access.
+  It builds two pages with a pinned Ddraig checkout and compiler image,
+  checks the six files over loopback and retains `berrywiki-guide` for
+  link:../guide.adoc[local review]. This job never deploys.
+* *real-wiki* checks the eight pages in a pinned blocky-writer checkout.
 
 * *lint* (stable): `cargo fmt --all -- --check` and
   `cargo clippy --workspace --all-targets --locked -- -D warnings`. clippy runs
@@ -28,7 +35,8 @@ Six jobs, least-privilege (`permissions: contents: read`):
   catches what the pinned toolchain misses. `--locked` fails on `Cargo.lock`
   drift (the lock freezes the rustc-1.89-compatible comrak resolution). The
   MSRV is 1.89 because the repository lock uses `std::fs::File::try_lock`
-  (ADR-0008).
+  (ADR-0008). Both test jobs also run `bash scripts/check-notebook.sh` for
+  the guide's HTTP preview and save exercise on a disposable fixture.
 * *shell* (`shell script gate`): `bash -n` plus `shellcheck -S style` over
   `scripts/*.sh`. Fail-closed: a missing `shellcheck` fails the step, and an
   empty `scripts/` leaves the glob unexpanded and also fails.
@@ -87,7 +95,8 @@ The job also refuses an empty file list.
 Every `uses:` here is a full 40-character commit SHA with a trailing version
 comment, because the repository sets `sha_pinning_required: true`: GitHub
 rejects a tag-pinned action at *startup*, with zero jobs and nothing naming the
-cause. The pinned set, verified against upstream on 2026-09-25:
+cause. The pins below include the guide and shared workflows. The pin job checks
+commit availability on each pull request.
 
 [cols="3,2,4",options="header"]
 |===
@@ -95,13 +104,14 @@ cause. The pinned set, verified against upstream on 2026-09-25:
 
 | `actions/checkout` | `v7.0.1` | Dependabot
 | `actions/cache` (`action.yml`) | `v6.1.0` | Dependabot
+| `actions/upload-artifact` (guide preview) | `v7.0.2` | Dependabot
 | `actions/upload-pages-artifact` | `v5.0.0` | Dependabot
 | `actions/deploy-pages` | `v5.0.1` | Dependabot
 | `Swatinem/rust-cache` | `v2.9.2` | Dependabot
 | `dtolnay/rust-toolchain` | `master` tip | Dependabot; the action publishes no
   release newer than `v1` (2022), so the branch tip is the version
-| `hyperpolymath/standards` scorecard reusable | `7b931ef7` | hand
-| `hyperpolymath/standards` secret-scanner reusable | `e13e2ea3` | hand
+| `metadatastician/standards` scorecard reusable | `2d5c6892` | hand
+| `metadatastician/standards` secret-scanner reusable | `b8f60511` | hand
 | actionlint release tarball (`workflow-lint.yml`, sha256, not a `uses:`) | `1.7.12` | hand: bump
   `ACTIONLINT_VERSION` and `ACTIONLINT_SHA256` together, taking the hash from
   the release's `checksums.txt` and re-measuring it with `sha256sum`
@@ -112,7 +122,7 @@ that carries no tag, so there is no released version to compare against.
 They are hand-bumped, and the rule is short enough to follow exactly:
 
 . Find the newest commit that modifies the callee file:
-  `gh api "repos/hyperpolymath/standards/commits?path=.github/workflows/<file>&per_page=1"`.
+  `gh api "repos/metadatastician/standards/commits?path=.github/workflows/<file>&per_page=1"`.
   Pinning to that commit rather than to `main` keeps the pin to the change you
   reviewed.
 . Read the callee at that commit and confirm it still fits this caller:
@@ -120,7 +130,7 @@ They are hand-bumped, and the rule is short enough to follow exactly:
   grants), whether it wants `secrets: inherit`, and what inputs it requires.
 . Confirm the commit is reachable from the callee's default branch, or GitHub
   cannot resolve the called workflow at all:
-  `gh api repos/hyperpolymath/standards/compare/main...<sha> --jq .status` must
+  `gh api repos/metadatastician/standards/compare/main...<sha> --jq .status` must
   print `behind` or `identical`.
 . Update the pin *and* the comment above it, saying what changed and why the
   bump is safe. An uncommented pin is a pin nobody dares move.
@@ -138,7 +148,7 @@ The consequence is that a Cargo bump is never proposed automatically; as of
 therefore take the author-supplied path, or the maintainer raises that limit
 from `0` to `2` as a deliberate, reviewable one-line change.
 
-Estate policy for major bumps is `hyperpolymath/standards`,
+Estate policy for major bumps is `metadatastician/standards`,
 `docs/DEPENDABOT-POLICY.adoc` (standards#297): semver-major bumps must not land
 unattended. On this repository that is achieved by the cargo limit rather than
 by an `ignore` rule, for the reason in the paragraph above.
@@ -156,10 +166,10 @@ by an `ignore` rule, for the reason in the paragraph above.
   documented CI step (currently enforced via the serve test suite).
 * Two-git-version matrix (min git 2.30 + latest) for `berrywiki-git-compat`,
   per the plan's verification-first graft — not yet wired.
-* `pages.yml` is `disabled_manually` on GitHub and GitHub Pages publishes
-  nothing, so the site is empty. The phantom action pin is fixed; the workflow
-  still has to be re-enabled and proven, which is tracked as CI/CD debt in
-  `docs/execution/debt-register.adoc`.
+* Publication is disabled manually. The Pages workflow shares the tested
+  build with pull requests. Only a push to the canonical main branch can
+  deploy after a maintainer enables it. The periodic Scorecard workflow is
+  separate and has no pull request trigger.
 * Guix build lane (estate-primary packaging) — belongs with work package
   P5-guix, not P1.
 

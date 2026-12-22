@@ -1,0 +1,11 @@
+[site]
+title = "BerryWiki"
+language = "en"
+
+[[menus.main]]
+name = "Try the notebook"
+url = "/index.html"
+
+[[menus.main]]
+name = "Before you share"
+url = "/publish.html"

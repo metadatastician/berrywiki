@@ -10,6 +10,13 @@ Markdown in ordinary Git storage.
 > editor, commit, push, and view it through GitHub's normal Wiki UI.
 > BerryWiki *enhances* the files; it never makes them depend on the app.
 
+## Try the sample notebook
+
+[Make a practice copy](wiki/guide/index.md), then
+[check your changes](wiki/guide/publish.md). The exercise runs
+locally without a GitHub account or wiki clone. The [preview instructions](docs/guide.adoc)
+explain how to open the built guide, including its Atom feed and accessibility report.
+
 ## What works today
 
 A local wiki folder can be browsed and edited end to end:

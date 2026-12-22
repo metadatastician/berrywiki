@@ -390,23 +390,16 @@ request and still exited 0.
   this is the third time it has been found by hand.
 
 | H
-| **`pages.yml` has never succeeded, and Pages publishes nothing.** Its only
-  run — 2026-07-19 — was a `startup_failure` at 0 seconds with zero jobs, and
-  it is `disabled_manually` on GitHub. Three independent blockers have been
-  found and two cleared: the canonical base URL named the wrong owner
-  (`hyperpolymath.github.io` for a repo in `metadatastician`) — fixed; the run
-  itself died because the file then pinned `@v4`/`@v3` and the repository sets
-  `sha_pinning_required: true`, which rejects a tag-pinned action at startup —
-  fixed, the file is SHA-pinned; and the pin it was SHA-pinned *to* named no
-  commit — fixed 2026-09-25. What remains is a decision, not a repair: the
-  workflow is still disabled, so re-enabling it is the maintainer's call, and
-  the site it would publish is the README (next entry).
-
-| M
-| `pages.yml` builds `src/index.md`, falling back to a copy of `README.md`.
-  There is no `src/`, so a successful run would publish the README as a
-  single page. Either give the site real content or remove the workflow and
-  disable Pages — an empty published site is worse than none.
+| **Publication remains disabled.** The Pages run on 2026-07-19 stopped
+  at startup without creating a job. The original publishing path had
+  the wrong canonical owner and used action tags where GitHub required
+  commit pins. A subsequent pin referred to a missing commit. These three
+  issues have been corrected. The workflow remains manually disabled.
+  Publication is a maintainer decision. The active PR workflow builds and
+  serves the two-page guide on loopback, checks its links and preserves the
+  report in the review artifact. The Pages workflow uses the same build.
+  Only a push to the canonical main branch can reach the deployment job
+  if a maintainer enables the workflow.
 
 | M
 | The lint job is the *only* gate that runs `rustfmt` and `clippy`, and it

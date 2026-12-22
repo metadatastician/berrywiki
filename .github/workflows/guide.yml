@@ -1,0 +1,63 @@
+# SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell
+# SPDX-License-Identifier: MPL-2.0
+
+{
+  name: "BerryWiki guide",
+  on: {
+    workflow_call: {
+      inputs: {
+        publish: { type: "boolean", default: false },
+      },
+    },
+  },
+  permissions: { contents: "read" },
+  env: {
+    DDRAIG_SHA: "88d814582720ad845c93a07e45bcbeb8465ec68e",
+    IDRIS_IMAGE: "ghcr.io/stefan-hoeck/idris2-pack@sha256:f0758996a931fb35d9ecb1de273c4d59dabe2a09b433afc7e357f65a08b7e1ff",
+  },
+  jobs: {
+    build: {
+      runs-on: "ubuntu-24.04",
+      timeout-minutes: 15,
+      steps: [
+        {
+          uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          with: { path: "project", persist-credentials: false },
+        },
+        {
+          uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          with: {
+            repository: "hyperpolymath/ddraig-ssg",
+            ref: "${{ env.DDRAIG_SHA }}",
+            path: "engine",
+            persist-credentials: false,
+          },
+        },
+        {
+          id: "guide",
+          name: "Build and check the guide under the project prefix",
+          working-directory: "project",
+          run: "bash scripts/check-guide.sh ../engine",
+        },
+        {
+          if: "${{ github.event_name == 'pull_request' }}",
+          uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          with: {
+            name: "berrywiki-guide",
+            path: "${{ steps.guide.outputs.path }}",
+            include-hidden-files: true,
+            if-no-files-found: "error",
+          },
+        },
+        {
+          if: "${{ inputs.publish && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'metadatastician/berrywiki' }}",
+          uses: "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9",
+          with: {
+            path: "${{ steps.guide.outputs.path }}",
+            include-hidden-files: true,
+          },
+        },
+      ],
+    },
+  },
+}
