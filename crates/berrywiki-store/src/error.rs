@@ -50,6 +50,8 @@ pub enum StoreError {
     /// A file changed on disk since it was loaded (external editor, concurrent
     /// terminal git). The write was refused to avoid clobbering that change.
     StaleWrite { path: String },
+    /// The wiki holds something adoption cannot carry (ADR-0017).
+    CannotAdopt(String),
     /// Underlying I/O failure. Local work on other pages is unaffected.
     Io { context: String, source: io::Error },
 }
@@ -103,8 +105,8 @@ impl fmt::Display for StoreError {
             StoreError::UnmanagedPage(id) => write!(
                 f,
                 "Page {id:?} has no BerryWiki metadata so it cannot be moved or \
-                 re-parented. Assign it metadata first (a create/adopt step the \
-                 caller must perform); nothing was changed."
+                 re-parented. Give the page metadata first (`berrywiki adopt`); \
+                 nothing was changed."
             ),
             StoreError::HasChildren { page, child_count } => write!(
                 f,
@@ -133,6 +135,9 @@ impl fmt::Display for StoreError {
                  was refused to avoid overwriting that change. Nothing was \
                  changed; reload and reapply your edit."
             ),
+            StoreError::CannotAdopt(reason) => {
+                write!(f, "This wiki cannot be adopted as it stands: {reason}.")
+            }
             StoreError::Io { context, source } => write!(
                 f,
                 "I/O failure while {context}: {source}. Files already on disk \

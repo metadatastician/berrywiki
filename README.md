@@ -138,10 +138,15 @@ berrywiki backup ./my-wiki ./backup-2026-09-03  # bundle + drafts + journal
 berrywiki restore ./backup-2026-09-03 ./restored-wiki
 berrywiki import notes.ctd ./my-wiki            # dry run: what it would bring across
 berrywiki import notes.ctd ./my-wiki --apply    # write the pages, in one commit
+berrywiki adopt ./my-wiki           # dry run: what adopting an existing wiki would do
+berrywiki adopt ./my-wiki --apply   # add the metadata blocks, in one commit
 ```
 
 For a private wiki, supply a token via `BERRYWIKI_GITHUB_TOKEN` — never as a
 command-line argument, so it stays out of shell history and process listings.
+
+To bring in a wiki you already have, see
+[Adopt an existing wiki](docs/adopting.adoc).
 
 `fixtures/test-wiki/` is a small notebook you can point any of these at.
 
