@@ -1,0 +1,86 @@
+// SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell
+// SPDX-License-Identifier: MPL-2.0
+= ADR-0017: Adopting an existing wiki
+:sectnums:
+
+== Status
+
+*Proposed* (2026-12-25). Implemented by `berrywiki adopt`. The steps for a
+person are in link:../adopting.adoc[Adopt an existing wiki].
+
+== Context
+
+BerryWiki opens any folder of Markdown, but a page with no metadata block has
+no stable id: it cannot be moved, tagged or given a child. Until now the only
+way to give an existing page a block was to type one by hand, and
+`UnmanagedPage` told the caller to run a step that did not exist.
+
+There was a sharper problem. BerryWiki generates `_Sidebar.md`. On a wiki it did
+not create, that file may be a person's own work, with links the page tree
+cannot hold (to a README, to another site). `berrywiki sidebar --write`, or
+creating a page in the editor, replaces it. Of eighteen existing wikis looked at on
+2026-12-25, three had a hand-written sidebar of this kind.
+
+== Decision
+
+`berrywiki adopt <folder>` lists what it would do. With `--apply` it does it, in
+one commit.
+
+=== Every original byte stays
+
+Each page without a block gets one in front, followed by a blank line. The old
+file is the exact tail of the new one, so line endings, trailing spaces and a
+missing final newline are kept, and `tail -c` and `cmp` can confirm it without
+BerryWiki. No file is renamed or deleted. Pages that already have a block, and
+`_Footer.md`, are not touched.
+
+=== A hand-written sidebar becomes a page
+
+If `_Sidebar.md` is not exactly what BerryWiki would generate, its bytes are
+kept as the page `Original-Sidebar.md`, listed last in the new sidebar. Its
+owner can then keep it, move its links to `_Footer.md` or delete it. A sidebar
+BerryWiki generated for an older state is kept as well: one page too many is
+the safe mistake.
+
+=== The order is copied; no hierarchy is guessed
+
+Adopted pages are roots. `Home` comes first, then the order of the links in the
+old sidebar, then title order. Filenames never imply a parent (ADR-0001), and a
+heading in an old sidebar is not a page, so there is nothing sound to build a
+tree from. The owner makes the tree afterwards.
+
+=== Ids are derived from the page
+
+The id is a UUIDv8 of the filename and the page's bytes. The dry run therefore
+shows the ids that will be written, and adopting again after an undo gives the
+same ones. Two copies of a wiki whose text differs get different ids, so adopt
+one copy and carry it to the other.
+
+=== Refuse the whole wiki rather than part of it
+
+Before the first write, adoption lists every reason it cannot go ahead, and
+stops if there is one:
+
+* a page GitHub shows and BerryWiki does not read: another format such as
+  AsciiDoc, a subfolder, a symbolic link, text that is not UTF-8. Left alone it
+  would be missing from the generated sidebar, with nothing said;
+* a name the generated sidebar cannot link to, such as one with a space;
+* a byte-order mark or `---` front matter, which only works as the first thing
+  in a file;
+* a metadata block that is broken, or an error `berrywiki check` reports;
+* with `--apply`: uncommitted changes, a merge in progress, no branch, or no git
+  repository, because the commit could not then be undone cleanly.
+
+== Consequences
+
+* Undo is `git revert` of one commit, and the tree is then the original tree.
+* AsciiDoc wikis cannot be adopted. Carrying them needs a store that reads
+  `.adoc`, a metadata comment in AsciiDoc syntax, and link and heading parsers
+  for it. Converting the pages to Markdown is a different, lossy operation and
+  is not done here.
+* A single unreadable page blocks its whole wiki. That is deliberate, and there
+  is no flag to skip it.
+* No adopted wiki has been published to GitHub yet, so how one looks there is
+  not tested. That a metadata block is hidden and a generated sidebar is shown
+  was measured on other wikis; see
+  link:../compatibility/github-wiki.adoc[the compatibility report].

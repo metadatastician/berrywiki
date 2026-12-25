@@ -22,10 +22,12 @@
 //!   (surfaced as a duplicate-id diagnostic), never neither.
 //! * The generated `_Sidebar.md` is only rewritten when its content changes.
 
+pub mod adopt;
 pub mod error;
 pub mod local;
 pub mod paths;
 
+pub use adopt::{AdoptPlan, AdoptedPage, KEPT_SIDEBAR_FILE};
 pub use error::StoreError;
 pub use local::{LocalFolderStore, SIDEBAR_FILE};
 

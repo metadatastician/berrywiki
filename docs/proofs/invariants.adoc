@@ -191,6 +191,9 @@ behavioural half of this invariant is test-only for good.
 | `crates/berrywiki-sync/tests/sync.rs` | `a_push_race_maps_to_pushraced_then_diverged_on_resync`
 | `crates/berrywiki-sync/tests/structural.rs` | `sync_layer_runs_no_raw_git`
 | `crates/berrywiki-store/tests/local_store.rs` | `external_modification_is_refused_as_stale_write`
+| `crates/berrywiki-cli/tests/adopt.rs` | `every_original_byte_survives_as_the_tail_of_its_page`
+| `crates/berrywiki-cli/tests/adopt.rs` | `an_adoption_is_one_commit_and_reverting_it_gives_the_same_tree`
+| `crates/berrywiki-cli/tests/adopt.rs` | `a_file_changed_after_the_plan_stops_the_write`
 | `crates/berrywiki-appstate/tests/lock.rs` | `second_process_is_refused_until_holder_dies`
 | `crates/berrywiki-serve/tests/editor.rs` | `external_disk_change_makes_save_a_409_that_keeps_the_text`
 | `crates/berrywiki-serve/tests/editor.rs` | `a_stale_base_from_an_older_editor_is_refused`

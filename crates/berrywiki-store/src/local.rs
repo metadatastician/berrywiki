@@ -232,7 +232,7 @@ impl LocalFolderStore {
 
     /// Refuse to write/delete a file that changed on disk since it was loaded.
     /// A path with no recorded fingerprint (e.g. a brand-new page) is allowed.
-    fn check_not_stale(&self, relpath: &str) -> Result<()> {
+    pub(crate) fn check_not_stale(&self, relpath: &str) -> Result<()> {
         if let Some(stored) = self.fingerprints.get(relpath) {
             let current = fingerprint_of(&self.root.join(relpath));
             if current.as_ref() != Some(stored) {
@@ -276,7 +276,7 @@ impl LocalFolderStore {
     /// True if some existing top-level entry matches `name` case-insensitively.
     /// Excludes `except` (a page's own current filename) so a rename-in-place
     /// does not collide with itself.
-    fn filename_taken_ci(&self, name: &str, except: Option<&str>) -> bool {
+    pub(crate) fn filename_taken_ci(&self, name: &str, except: Option<&str>) -> bool {
         let lower = name.to_lowercase();
         let Ok(entries) = fs::read_dir(&self.root) else {
             return self.root.join(name).exists();
@@ -332,7 +332,7 @@ impl LocalFolderStore {
     /// removed (the symlink itself, never its target) and creation retried
     /// once. The final `rename` replaces the target *entry*, so a symlink at
     /// the target is replaced, not followed.
-    fn safe_write(&self, relative: &str, content: &[u8]) -> Result<()> {
+    pub(crate) fn safe_write(&self, relative: &str, content: &[u8]) -> Result<()> {
         use std::io::Write;
 
         let target = self.resolve(relative)?;
