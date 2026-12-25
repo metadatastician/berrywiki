@@ -1,0 +1,85 @@
+// SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell
+// SPDX-License-Identifier: MPL-2.0
+= Adopt an existing wiki
+:toc: macro
+
+toc::[]
+
+`berrywiki adopt` brings a wiki you already have into BerryWiki. It puts a
+hidden metadata block in front of each page and generates the sidebar. It does
+not rename or delete a page, and it does not push. The reasons behind it are in
+link:decisions/0017-adopting-an-existing-wiki.adoc[ADR-0017].
+
+== Before you start
+
+* Decide which copy is the real one. Some projects keep the wiki pages in the
+  main repository too. Adopt one copy, then carry it to the other.
+* Agree with anyone else who edits the wiki. An edit made on GitHub between your
+  clone and your push will make git refuse the push.
+
+== Adopt one wiki
+
+[source,sh]
+----
+git clone https://github.com/OWNER/REPO.wiki.git REPO.wiki
+berrywiki backup REPO.wiki REPO.wiki-backup   # a full copy, kept elsewhere
+berrywiki adopt REPO.wiki                     # lists the changes, writes nothing
+berrywiki adopt REPO.wiki --apply             # one local commit
+berrywiki check REPO.wiki
+----
+
+Exit code 0 means it went ahead, or there was nothing to do. Exit code 2 means
+it refused, and the reasons are listed.
+
+== Prove nothing was lost
+
+This check uses only git and standard tools. For each page that was there
+before, it compares the old text with the end of the new file. It prints a line
+for each page that differs, so no output means nothing was lost.
+
+[source,bash]
+----
+cd REPO.wiki
+git ls-tree -r --name-only HEAD~1 | while IFS= read -r page; do
+  new=$page
+  [ "$page" = _Sidebar.md ] && [ -f Original-Sidebar.md ] && new=Original-Sidebar.md
+  size=$(git cat-file -s "HEAD~1:$page")
+  tail -c "$size" "$new" | cmp - <(git show "HEAD~1:$page") || echo "DIFFERS: $page"
+done
+----
+
+== Publish it
+
+This changes the live wiki.
+
+[source,sh]
+----
+git -C REPO.wiki push
+----
+
+If git refuses because the wiki moved on, do not force it. Delete the clone and
+start again: the pages that did not change get the same ids.
+
+Then open the wiki on GitHub. Look at the home page, one other page and the
+sidebar. If `Original-Sidebar.md` was made, decide whether to keep it, or to
+move its links into `_Footer.md`, which BerryWiki leaves alone.
+
+== Undo it
+
+Not pushed yet: delete the clone. The live wiki has not changed.
+
+Already pushed: revert the one commit. Every file is then what it was before.
+
+[source,sh]
+----
+git -C REPO.wiki revert COMMIT
+git -C REPO.wiki push
+----
+
+== What it cannot do
+
+It refuses a wiki that holds AsciiDoc or other non-Markdown pages, pages in
+subfolders, or page names with spaces. It does not work out a hierarchy: pages
+start side by side, and you arrange them with *Move* in `berrywiki serve`.
+Moving a page can rename its file, and so change its address on GitHub. Look at
+the preview before you confirm.

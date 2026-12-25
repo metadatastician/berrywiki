@@ -18,6 +18,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::Path;
 
+mod adopt;
 mod import;
 
 use berrywiki_appstate::{LockError, RepoLock};
@@ -37,6 +38,7 @@ USAGE:
     berrywiki backup <folder> <out-dir>
     berrywiki restore <backup-dir> <folder>
     berrywiki import <notebook.ctd> <folder> [--apply] [--json]
+    berrywiki adopt <folder> [--apply]
     berrywiki --help
 
 COMMANDS:
@@ -77,6 +79,13 @@ COMMANDS:
                the same notebook writes nothing, because every imported page
                records where it came from. --json emits the same report as
                machine-readable data.
+    adopt      Bring an existing wiki under management. Lists the pages that have
+               no metadata block and, with --apply, puts one in front of each
+               in a single commit. No page is renamed or deleted, and the text
+               under the block is byte for byte what it was. A hand-written
+               _Sidebar.md is kept as the page Original-Sidebar.md. Refuses,
+               and lists why, if the wiki holds a page BerryWiki cannot read,
+               such as AsciiDoc or a page in a subfolder.
 ";
 
 /// Flags that take a value, so `first_path` never mistakes the value for the
@@ -98,6 +107,7 @@ pub fn run(args: &[String], out: &mut dyn Write) -> io::Result<i32> {
         }
         Some("serve") => cmd_serve(&args[1..], out),
         Some("backup") => cmd_backup(&args[1..], out),
+        Some("adopt") => adopt::cmd_adopt(&args[1..], out),
         Some("import") => import::cmd_import(&args[1..], out),
         Some("restore") => cmd_restore(&args[1..], out),
         Some("--help") | Some("-h") | Some("help") | None => {
@@ -930,7 +940,9 @@ mod tests {
 
         // Every subcommand the dispatcher answers must be discoverable, or the
         // command exists only for whoever read the source.
-        for cmd in ["check", "sidebar", "serve", "backup", "restore"] {
+        for cmd in [
+            "check", "sidebar", "serve", "backup", "restore", "import", "adopt",
+        ] {
             assert!(out.contains(cmd), "{cmd} is missing from USAGE");
         }
 

@@ -25,6 +25,12 @@ signature) alongside the OCI image produced by `guix pack`. Work package
 
 ### Added
 
+- **`berrywiki adopt`**: brings an existing wiki under management in one commit.
+  Every page keeps its original bytes below a new metadata block, a hand-written
+  `_Sidebar.md` is kept as the page `Original-Sidebar.md`, and a wiki holding
+  anything BerryWiki cannot read is refused with the reasons. See
+  `docs/adopting.adoc` and ADR-0017.
+
 - **Fuzzing for every parser of untrusted input** (v1 criterion S6): seven
   `cargo-fuzz` targets in a separate `fuzz/` package (outside the product
   workspace, so the one-crate dependency rule holds), most checking an
